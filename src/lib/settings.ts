@@ -12,7 +12,8 @@ export type ThemeId =
   | 'daylight'
   | 'paper'
   | 'matcha'
-  | 'lavender';
+  | 'lavender'
+  | 'tactile-clay';
 
 export type AccentPresetId =
   | 'theme'
@@ -245,6 +246,21 @@ export const THEMES: readonly ThemeDefinition[] = [
       accent: '#7a539c',
       secondary: '#3f788c',
       gold: '#a87b3e',
+    },
+    accentFg: '#ffffff',
+  },
+  {
+    id: 'tactile-clay',
+    name: 'Tactile Clay',
+    description: 'Мягкая матовая керамика, терракота и шалфей',
+    mode: 'light',
+    preview: {
+      canvas: '#ece6dc',
+      card: '#f7f3ec',
+      line: '#d6cbb9',
+      accent: '#c85a3a',
+      secondary: '#4c7c66',
+      gold: '#c4922c',
     },
     accentFg: '#ffffff',
   },

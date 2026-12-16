@@ -267,6 +267,32 @@
   --theme-glow-2: rgba(63, 120, 140, 0.04);
 }
 
+:root[data-theme="tactile-clay"] {
+  --color-canvas: #ece6dc;
+  --color-card: #f7f3ec;
+  --color-cardElevated: #e4ddd0;
+  --color-line: #d6cbb9;
+  --color-lineStrong: #b8aa93;
+  --palette-primary: #c85a3a;
+  --palette-secondary: #4c7c66;
+  --palette-tertiary: #c4922c;
+  --palette-quaternary: #7c6a58;
+  --theme-body-text: #2a241e;
+  --theme-glow-1: rgba(200, 90, 58, 0.05);
+  --theme-glow-2: rgba(196, 146, 44, 0.04);
+
+  --chart-grid: rgba(42, 36, 30, 0.1);
+  --chart-tooltip-bg: #f7f3ec;
+
+  /* Warm soft orange / terracotta heatmap ramp */
+  --heatmap-0: #e7dfd3;
+  --heatmap-0-border: rgba(184, 170, 147, 0.55);
+  --heatmap-1: color-mix(in srgb, #e58e62 28%, #f7f3ec);
+  --heatmap-2: color-mix(in srgb, #dd7a4c 52%, #f7f3ec);
+  --heatmap-3: color-mix(in srgb, #d2683e 76%, #f7f3ec);
+  --heatmap-4: #c85a3a;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -682,4 +708,71 @@
       min(calc((100% - 76rem) / 2), calc(100% - 76rem - 11.5rem))
     );
   }
+}
+
+/* Tactile Clay / Soft Ceramic theme polish */
+:root[data-theme="tactile-clay"] body {
+  background-color: #ece6dc;
+  color: #2a241e;
+}
+
+:root[data-theme="tactile-clay"] .rounded-2xl {
+  border-radius: 22px;
+}
+
+:root[data-theme="tactile-clay"] .bg-card,
+:root[data-theme="tactile-clay"] [role="dialog"] {
+  background-color: #f7f3ec;
+  border-color: rgba(255, 255, 255, 0.7);
+  box-shadow:
+    8px 10px 24px rgba(107, 94, 78, 0.14),
+    -4px -4px 14px rgba(255, 255, 255, 0.85),
+    inset 0 1px 1px rgba(255, 255, 255, 0.9);
+}
+
+:root[data-theme="tactile-clay"] header.sticky {
+  background-color: rgba(236, 230, 220, 0.88);
+  border-bottom-color: rgba(184, 170, 147, 0.55);
+}
+
+:root[data-theme="tactile-clay"] .landing-hero-glow {
+  display: none;
+}
+
+:root[data-theme="tactile-clay"] .landing-hero-grid {
+  background-image:
+    linear-gradient(to right, rgba(138, 121, 102, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(138, 121, 102, 0.14) 1px, transparent 1px);
+}
+
+:root[data-theme="tactile-clay"] .landing-header {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+:root[data-theme="tactile-clay"] .landing-logo-frame {
+  background: linear-gradient(135deg, #c85a3a, #c4922c, #4c7c66);
+  box-shadow:
+    3px 4px 10px rgba(107, 94, 78, 0.14),
+    -2px -2px 6px rgba(255, 255, 255, 0.8);
+}
+
+:root[data-theme="tactile-clay"] .landing-logo-inner {
+  background-color: #f7f3ec;
+}
+
+:root[data-theme="tactile-clay"] .landing-login-btn {
+  background-color: #f7f3ec;
+  color: #2a241e;
+  border-color: rgba(184, 170, 147, 0.65);
+  box-shadow:
+    4px 5px 14px rgba(107, 94, 78, 0.14),
+    -3px -3px 10px rgba(255, 255, 255, 0.85),
+    inset 0 1px 1px rgba(255, 255, 255, 0.9);
+}
+
+:root[data-theme="tactile-clay"] .landing-login-btn:hover {
+  background-color: #fdfbf7;
+  border-color: #c85a3a;
 }

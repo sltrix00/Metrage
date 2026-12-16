@@ -72,6 +72,14 @@ function ThemePreviewCard({
   onSelect: () => void;
 }) {
   const { canvas, card, line, accent, secondary, gold } = theme.preview;
+  const isClay = theme.id === 'tactile-clay';
+  const miniCardStyle = isClay
+    ? {
+        backgroundColor: card,
+        borderColor: line,
+        boxShadow: '3px 3px 8px rgba(107,94,78,0.16), -2px -2px 6px rgba(255,255,255,0.8)',
+      }
+    : { backgroundColor: card, borderColor: line };
 
   return (
     <button
@@ -104,21 +112,21 @@ function ThemePreviewCard({
         <div className="grid grid-cols-3 gap-1.5">
           <div
             className="h-9 rounded-lg border p-1.5 flex flex-col justify-between"
-            style={{ backgroundColor: card, borderColor: line }}
+            style={miniCardStyle}
           >
             <span className="h-1 w-5 rounded-full opacity-45" style={{ backgroundColor: secondary }} />
             <span className="h-1.5 w-7 rounded-full" style={{ backgroundColor: accent }} />
           </div>
           <div
             className="h-9 rounded-lg border p-1.5 flex flex-col justify-between"
-            style={{ backgroundColor: card, borderColor: line }}
+            style={miniCardStyle}
           >
             <span className="h-1 w-4 rounded-full opacity-45" style={{ backgroundColor: gold }} />
             <span className="h-1.5 w-6 rounded-full" style={{ backgroundColor: secondary }} />
           </div>
           <div
             className="h-9 rounded-lg border p-1.5 flex items-end gap-0.5"
-            style={{ backgroundColor: card, borderColor: line }}
+            style={miniCardStyle}
           >
             <span className="w-1.5 h-3 rounded-sm" style={{ backgroundColor: gold }} />
             <span className="w-1.5 h-5 rounded-sm" style={{ backgroundColor: secondary }} />

@@ -164,16 +164,16 @@ export function LandingPage({ onOpenRegister, onOpenLogin, onOpenDemo, onOpenLeg
         {/* Atmospheric Background Layers */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
           <div className="landing-hero-grid absolute inset-0" />
-          <div className="absolute -top-32 left-[18%] w-[680px] h-[440px] rounded-full bg-[#f06292]/12 blur-[130px]" />
-          <div className="absolute top-[25%] right-[10%] w-[560px] h-[400px] rounded-full bg-[#45d1c6]/10 blur-[130px]" />
-          <div className="absolute -bottom-24 left-1/2 -translate-x-1/2 w-[520px] h-[220px] rounded-full bg-[#d6b85a]/8 blur-[120px]" />
+          <div className="landing-hero-glow absolute -top-32 left-[18%] w-[680px] h-[440px] rounded-full bg-[#f06292]/12 blur-[130px]" />
+          <div className="landing-hero-glow absolute top-[25%] right-[10%] w-[560px] h-[400px] rounded-full bg-[#45d1c6]/10 blur-[130px]" />
+          <div className="landing-hero-glow absolute -bottom-24 left-1/2 -translate-x-1/2 w-[520px] h-[220px] rounded-full bg-[#d6b85a]/8 blur-[120px]" />
         </div>
 
         {/* Minimalist Top Bar (Unified Brand Mark + Войти) */}
-        <header className="relative z-20 w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pt-6 pb-2 flex items-center justify-between">
+        <header className="landing-header relative z-20 w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pt-6 pb-2 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#f06292] via-[#d6b85a] to-[#45d1c6] p-[1.5px]">
-              <div className="w-full h-full rounded-[10.5px] bg-canvas flex items-center justify-center">
+            <div className="landing-logo-frame w-9 h-9 rounded-xl bg-gradient-to-br from-[#f06292] via-[#d6b85a] to-[#45d1c6] p-[1.5px]">
+              <div className="landing-logo-inner w-full h-full rounded-[10.5px] bg-canvas flex items-center justify-center">
                 <Clapperboard className="w-4 h-4 text-[#f06292]" aria-hidden="true" />
               </div>
             </div>
@@ -183,7 +183,7 @@ export function LandingPage({ onOpenRegister, onOpenLogin, onOpenDemo, onOpenLeg
           <button
             type="button"
             onClick={onOpenLogin}
-            className="min-h-10 px-4 sm:px-5 py-2 rounded-xl bg-cardElevated/90 hover:bg-line text-slate-100 border border-lineStrong text-xs sm:text-sm font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#45d1c6]"
+            className="landing-login-btn min-h-10 px-4 sm:px-5 py-2 rounded-xl bg-cardElevated/90 hover:bg-line text-slate-100 border border-lineStrong text-xs sm:text-sm font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#45d1c6]"
           >
             Войти
           </button>

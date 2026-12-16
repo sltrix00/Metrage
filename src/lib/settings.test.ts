@@ -12,10 +12,10 @@ import {
 import type { WatchEntry } from '../types/cinelog';
 
 describe('settings helpers', () => {
-  it('provides 12 curated themes covering both dark and light modes', () => {
-    expect(THEMES.length).toBe(12);
+  it('provides 13 curated themes covering both dark and light modes', () => {
+    expect(THEMES.length).toBe(13);
     expect(THEMES.filter((t) => t.mode === 'dark').length).toBeGreaterThanOrEqual(8);
-    expect(THEMES.filter((t) => t.mode === 'light').length).toBeGreaterThanOrEqual(4);
+    expect(THEMES.filter((t) => t.mode === 'light').length).toBeGreaterThanOrEqual(5);
     expect(new Set(THEMES.map((t) => t.id)).size).toBe(THEMES.length);
   });
 
@@ -30,6 +30,13 @@ describe('settings helpers', () => {
       theme: 'synthwave',
       accent: 'teal',
       ratingFormat: 'scale-10',
+    });
+    expect(
+      sanitizeUserSettings({ theme: 'tactile-clay', accent: 'theme', ratingFormat: 'stars-5' })
+    ).toEqual({
+      theme: 'tactile-clay',
+      accent: 'theme',
+      ratingFormat: 'stars-5',
     });
   });
 
