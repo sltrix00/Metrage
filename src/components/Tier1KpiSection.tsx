@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Calendar, Film, Gauge, Info } from 'lucide-react';
-import { filmWord, rewatchWord } from '../lib/analytics';
+import { Calendar, Film, Info } from 'lucide-react';
+import { rewatchWord } from '../lib/analytics';
 import { getYearColor } from '../lib/demoData';
 import type { Tier1KPIResult, YearFilter } from '../types/cinelog';
 
@@ -12,11 +12,13 @@ interface Tier1KpiSectionProps {
 export function Tier1KpiSection({ kpis, selectedYear }: Tier1KpiSectionProps) {
   const [uniqueInfoOpen, setUniqueInfoOpen] = useState(false);
   const [rewatchInfoOpen, setRewatchInfoOpen] = useState(false);
+  const [indexInfoOpen, setIndexInfoOpen] = useState(false);
   const uniqueInfoRef = useRef<HTMLDivElement>(null);
   const rewatchInfoRef = useRef<HTMLDivElement>(null);
+  const indexInfoRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!uniqueInfoOpen && !rewatchInfoOpen) return;
+    if (!uniqueInfoOpen && !rewatchInfoOpen && !indexInfoOpen) return;
     const handleOutside = (e: MouseEvent) => {
       if (
         uniqueInfoOpen &&
@@ -32,11 +34,19 @@ export function Tier1KpiSection({ kpis, selectedYear }: Tier1KpiSectionProps) {
       ) {
         setRewatchInfoOpen(false);
       }
+      if (
+        indexInfoOpen &&
+        indexInfoRef.current &&
+        !indexInfoRef.current.contains(e.target as Node)
+      ) {
+        setIndexInfoOpen(false);
+      }
     };
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setUniqueInfoOpen(false);
         setRewatchInfoOpen(false);
+        setIndexInfoOpen(false);
       }
     };
     document.addEventListener('mousedown', handleOutside);
@@ -45,13 +55,24 @@ export function Tier1KpiSection({ kpis, selectedYear }: Tier1KpiSectionProps) {
       document.removeEventListener('mousedown', handleOutside);
       document.removeEventListener('keydown', handleKey);
     };
-  }, [uniqueInfoOpen, rewatchInfoOpen]);
+  }, [uniqueInfoOpen, rewatchInfoOpen, indexInfoOpen]);
 
   const yearLabel = selectedYear === 'all' ? 'За всё время' : `За ${selectedYear} год`;
-  const yearDotColor = selectedYear === 'all' ? 'var(--palette-secondary)' : getYearColor(selectedYear);
+  const yearDotColor =
+    selectedYear === 'all' ? 'var(--palette-secondary)' : getYearColor(selectedYear);
 
   const repeatInJournal = Math.max(0, kpis.allTimeTotal - kpis.allTimeUnique);
   const uniqueVsNewDiff = kpis.allTimeUnique - kpis.allTimeNewCount;
+
+  const uniqueRatio =
+    kpis.allTimeTotal > 0 ? Math.round((kpis.allTimeUnique / kpis.allTimeTotal) * 100) : 100;
+  const newRatio = kpis.yearTotal > 0 ? Math.round((kpis.yearNewCount / kpis.yearTotal) * 100) : 100;
+  const monthPacePct = Math.min(100, Math.round(kpis.monthIndex * 100));
+  const activeWeekSlots = Math.min(7, kpis.weekTotal);
+
+  const indexYearLabel = selectedYear === 'all' ? 'Индекс за всё время' : 'Индекс за год';
+  const indexDelta = kpis.monthIndex - kpis.yearIndex;
+  const indexDeltaStr = `${indexDelta >= 0 ? '+' : '−'}${Math.abs(indexDelta).toFixed(2)}`;
 
   return (
     <section id="level-1" className="scroll-mt-24 space-y-4">
@@ -59,7 +80,7 @@ export function Tier1KpiSection({ kpis, selectedYear }: Tier1KpiSectionProps) {
         <h2 className="text-sm font-bold tracking-tight text-slate-200">KPI и индекс просмотра</h2>
       </div>
 
-      {/* 4 Main Counter Cards */}
+      {/* 4 Counter Cards with Micro-Indicators (B5) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         {/* 1. Всего просмотрено */}
         <div className="rounded-2xl bg-card border border-line p-5 flex flex-col justify-between relative">
@@ -90,7 +111,6 @@ export function Tier1KpiSection({ kpis, selectedYear }: Tier1KpiSectionProps) {
                 <Info className="w-3.5 h-3.5 text-[#45d1c6]" aria-hidden="true" />
               </button>
 
-              {/* Tooltip / Popover explaining unique count vs first watches */}
               <div
                 role="region"
                 aria-label="Пояснение подсчёта уникальных фильмов"
@@ -136,6 +156,20 @@ export function Tier1KpiSection({ kpis, selectedYear }: Tier1KpiSectionProps) {
               </div>
             </div>
           </div>
+
+          <div className="mt-3 space-y-1">
+            <div className="flex justify-between text-[11px] tabular-nums text-slate-400">
+              <span>Уникальность</span>
+              <span className="text-[#45d1c6] font-medium">{uniqueRatio}%</span>
+            </div>
+            <div className="h-1.5 w-full rounded-full bg-canvas border border-line overflow-hidden">
+              <div
+                className="h-full rounded-full bg-[#45d1c6]"
+                style={{ width: `${Math.max(4, uniqueRatio)}%` }}
+              />
+            </div>
+          </div>
+
           <p className="text-xs text-slate-400 mt-4 pt-3 border-t border-line/80 tabular-nums">
             всего {kpis.allTimeTotal} просмотров (с учётом пересмотров)
           </p>
@@ -170,7 +204,6 @@ export function Tier1KpiSection({ kpis, selectedYear }: Tier1KpiSectionProps) {
                 ↺ {kpis.yearRewatches} {rewatchWord(kpis.yearRewatches)}
               </button>
 
-              {/* Accessible Tooltip / Popover with recent rewatches */}
               <div
                 role="region"
                 aria-label="Последние пересмотры"
@@ -199,6 +232,17 @@ export function Tier1KpiSection({ kpis, selectedYear }: Tier1KpiSectionProps) {
               </div>
             </div>
           </div>
+
+          <div className="mt-3 space-y-1">
+            <div className="flex justify-between text-[11px] tabular-nums text-slate-400">
+              <span>Новые vs пересмотры</span>
+              <span className="text-slate-200">{newRatio}% новых</span>
+            </div>
+            <div className="h-1.5 w-full rounded-full bg-[#d6b85a]/35 overflow-hidden flex">
+              <div className="h-full bg-[#f06292]" style={{ width: `${newRatio}%` }} />
+            </div>
+          </div>
+
           <p className="text-xs text-slate-400 mt-4 pt-3 border-t border-line/80 tabular-nums">
             Новых фильмов: {kpis.yearNewCount}
           </p>
@@ -224,12 +268,26 @@ export function Tier1KpiSection({ kpis, selectedYear }: Tier1KpiSectionProps) {
               ↺ {kpis.monthRewatches} {rewatchWord(kpis.monthRewatches)}
             </span>
           </div>
+
+          <div className="mt-3 space-y-1">
+            <div className="flex justify-between text-[11px] tabular-nums text-slate-400">
+              <span>Темп месяца к 1.00</span>
+              <span className="text-[#45d1c6]">{kpis.monthIndex.toFixed(2)}</span>
+            </div>
+            <div className="h-1.5 w-full rounded-full bg-canvas border border-line overflow-hidden">
+              <div
+                className="h-full rounded-full bg-[#45d1c6]"
+                style={{ width: `${Math.max(4, monthPacePct)}%` }}
+              />
+            </div>
+          </div>
+
           <p className="text-xs text-slate-400 mt-4 pt-3 border-t border-line/80">
             {kpis.activeMonthSubtitle}
           </p>
         </div>
 
-        {/* 4. За неделю + бейдж пересмотров */}
+        {/* 4. За неделю + 7-дневный индикатор активности */}
         <div className="rounded-2xl bg-card border border-line p-5 flex flex-col justify-between">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-medium text-slate-400">За неделю</span>
@@ -249,6 +307,24 @@ export function Tier1KpiSection({ kpis, selectedYear }: Tier1KpiSectionProps) {
               ↺ {kpis.weekRewatches} {rewatchWord(kpis.weekRewatches)}
             </span>
           </div>
+
+          <div className="mt-3 space-y-1">
+            <div className="flex justify-between text-[11px] tabular-nums text-slate-400">
+              <span>Загрузка недели</span>
+              <span>{activeWeekSlots} / 7 дн.</span>
+            </div>
+            <div className="grid grid-cols-7 gap-1">
+              {Array.from({ length: 7 }, (_, i) => (
+                <span
+                  key={i}
+                  className={`h-1.5 rounded-full ${
+                    i < activeWeekSlots ? 'bg-[#f06292]' : 'bg-canvas border border-line'
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+
           <p className="text-xs text-slate-400 mt-4 pt-3 border-t border-line/80">
             {kpis.weekRewatches === 0
               ? 'Без пересмотров за 7 дней'
@@ -257,74 +333,82 @@ export function Tier1KpiSection({ kpis, selectedYear }: Tier1KpiSectionProps) {
         </div>
       </div>
 
-      {/* 5. Выделенная карточка: Индекс просмотра */}
-      <div className="rounded-2xl bg-gradient-to-r from-card via-cardElevated to-card border border-lineStrong p-5 sm:p-6 relative overflow-hidden">
-        <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-[#f06292] via-[#45d1c6] to-[#d6b85a]" aria-hidden="true" />
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center pl-2">
-          <div className="md:col-span-4 space-y-1">
-            <div className="inline-flex items-center gap-2">
-              <Gauge className="w-4 h-4 text-[#45d1c6]" aria-hidden="true" />
-              <h3 className="text-sm font-bold tracking-tight text-white">Индекс просмотра</h3>
+      {/* 5. Минималистичная панель: Индекс просмотра (B5, без Gauge и бокового градиента, с поповером (i)) */}
+      <div className="rounded-2xl bg-card border border-lineStrong p-5 sm:p-6">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-center gap-1.5">
+            <h3 className="text-sm font-bold tracking-tight text-white">Индекс просмотра</h3>
+
+            <div ref={indexInfoRef} className="relative group inline-flex items-center">
+              <button
+                type="button"
+                onClick={() => setIndexInfoOpen((v) => !v)}
+                aria-expanded={indexInfoOpen}
+                aria-label="Пояснение индекса просмотра"
+                className="inline-flex items-center justify-center w-6 h-6 rounded-full text-slate-400 hover:text-[#45d1c6] hover:bg-white/5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#45d1c6]"
+              >
+                <Info className="w-3.5 h-3.5 text-[#45d1c6]" aria-hidden="true" />
+              </button>
+
+              <div
+                role="region"
+                aria-label="Пояснение индекса просмотра"
+                className={`absolute left-0 top-full mt-2 w-72 p-3.5 rounded-xl bg-[#0b0e17] border border-lineStrong shadow-2xl z-30 text-xs leading-relaxed text-slate-300 transition-all duration-150 ease-out origin-top-left ${
+                  indexInfoOpen
+                    ? 'opacity-100 translate-y-0 pointer-events-auto'
+                    : 'opacity-0 -translate-y-1 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto'
+                }`}
+              >
+                <div className="font-semibold text-white mb-1.5 flex items-center gap-1.5">
+                  <Info className="w-3.5 h-3.5 text-[#45d1c6] shrink-0" aria-hidden="true" />
+                  <span>Что такое Индекс просмотра</span>
+                </div>
+                <p className="text-slate-300">
+                  Показывает средний темп просмотров в день. Значение{' '}
+                  <span className="tabular-nums text-white font-semibold">1.00</span> соответствует
+                  ровно 1 фильму в день с начала периода.
+                </p>
+              </div>
             </div>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Показывает средний темп просмотров в день. Значение{' '}
-              <span className="tabular-nums text-slate-200">1.00</span> соответствует ровно 1 фильму в день с начала периода.
-            </p>
           </div>
 
-          <div className="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Индекс за год */}
-            <div className="rounded-xl bg-canvas/70 border border-line p-4 flex items-center justify-between gap-3">
-              <div>
-                <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
-                  {selectedYear === 'all' ? 'Индекс за всё время' : 'Индекс за год'}
+          <div className="flex flex-wrap items-center gap-6 sm:gap-10">
+            <div>
+              <span className="text-[11px] uppercase tracking-wider text-slate-400 block">
+                {indexYearLabel}
+              </span>
+              <div className="flex items-baseline gap-2 mt-0.5">
+                <span className="text-3xl font-extrabold text-[#f06292] tabular-nums">
+                  {kpis.yearIndex.toFixed(2)}
                 </span>
-                <div className="flex items-baseline gap-2.5 mt-1">
-                  <span className="text-3xl font-extrabold tracking-tight text-[#f06292] tabular-nums">
-                    {kpis.yearIndex.toFixed(2)}
-                  </span>
-                  <span className="text-xs text-slate-400">фильм/день</span>
-                </div>
-                <p className="text-xs tabular-nums text-slate-400 mt-1.5">
-                  {kpis.yearTotal} {filmWord(kpis.yearTotal)} / {kpis.daysElapsedYear} дн.
-                </p>
-              </div>
-              <div className="text-right hidden sm:block">
-                <span className="text-[11px] uppercase tracking-wider text-slate-400 block">
-                  {kpis.yearProjection !== null ? 'Прогноз' : 'Итог'}
-                </span>
-                <span className="text-sm font-semibold text-slate-200 tabular-nums">
-                  {kpis.yearProjection !== null ? `~${kpis.yearProjection}` : kpis.yearTotal}
+                <span className="text-xs text-slate-400 tabular-nums">
+                  (
+                  {kpis.yearProjection !== null
+                    ? `прогноз ~${kpis.yearProjection}`
+                    : `итог ${kpis.yearTotal}`}
+                  )
                 </span>
               </div>
             </div>
 
-            {/* Индекс за месяц */}
-            <div className="rounded-xl bg-canvas/70 border border-line p-4 flex items-center justify-between gap-3">
-              <div>
-                <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
-                  Индекс за месяц
+            <div className="h-9 w-px bg-line hidden sm:block" aria-hidden="true" />
+
+            <div>
+              <span className="text-[11px] uppercase tracking-wider text-slate-400 block">
+                Индекс за месяц
+              </span>
+              <div className="flex items-baseline gap-2.5 mt-0.5">
+                <span className="text-3xl font-extrabold text-[#45d1c6] tabular-nums">
+                  {kpis.monthIndex.toFixed(2)}
                 </span>
-                <div className="flex items-baseline gap-2.5 mt-1">
-                  <span className="text-3xl font-extrabold tracking-tight text-[#45d1c6] tabular-nums">
-                    {kpis.monthIndex.toFixed(2)}
-                  </span>
-                  <span className="text-xs text-slate-400">фильм/день</span>
-                </div>
-                <p className="text-xs tabular-nums text-slate-400 mt-1.5">
-                  {kpis.monthTotal} {filmWord(kpis.monthTotal)} / {kpis.monthDaysElapsed} дн.
-                </p>
-              </div>
-              <div className="text-right hidden sm:block">
-                <span className="text-[11px] uppercase tracking-wider text-slate-400 block">Ритм</span>
                 <span
-                  className={
-                    kpis.isMonthAboveYearPace
-                      ? 'text-xs font-medium text-[#45d1c6]'
-                      : 'text-xs font-medium text-[#d6b85a]'
-                  }
+                  className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold tabular-nums border ${
+                    indexDelta >= 0
+                      ? 'bg-[#45d1c6]/10 text-[#45d1c6] border-[#45d1c6]/30'
+                      : 'bg-[#d6b85a]/10 text-[#d6b85a] border-[#d6b85a]/30'
+                  }`}
                 >
-                  {kpis.isMonthAboveYearPace ? 'Выше года' : 'Ниже года'}
+                  {indexDeltaStr} к году
                 </span>
               </div>
             </div>
