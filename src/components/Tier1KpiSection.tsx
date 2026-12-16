@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Calendar, Film, Info } from 'lucide-react';
-import { rewatchWord } from '../lib/analytics';
+import { formatViewingIndexPace, rewatchWord } from '../lib/analytics';
 import { getYearColor } from '../lib/demoData';
 import type { Tier1KPIResult, YearFilter } from '../types/cinelog';
 
@@ -73,6 +73,8 @@ export function Tier1KpiSection({ kpis, selectedYear }: Tier1KpiSectionProps) {
   const indexYearLabel = selectedYear === 'all' ? 'Индекс за всё время' : 'Индекс за год';
   const indexDelta = kpis.monthIndex - kpis.yearIndex;
   const indexDeltaStr = `${indexDelta >= 0 ? '+' : '−'}${Math.abs(indexDelta).toFixed(2)}`;
+  const yearIndexPace = formatViewingIndexPace(kpis.yearIndex);
+  const monthIndexPace = formatViewingIndexPace(kpis.monthIndex);
 
   return (
     <section id="level-1" className="scroll-mt-24 space-y-4">
@@ -389,9 +391,12 @@ export function Tier1KpiSection({ kpis, selectedYear }: Tier1KpiSectionProps) {
                   )
                 </span>
               </div>
+              <p className="text-xs text-slate-400 mt-1 tabular-nums">
+                {yearIndexPace ? `≈ ${yearIndexPace}` : 'нет просмотров'}
+              </p>
             </div>
 
-            <div className="h-9 w-px bg-line hidden sm:block" aria-hidden="true" />
+            <div className="h-12 w-px bg-line hidden sm:block" aria-hidden="true" />
 
             <div>
               <span className="text-[11px] uppercase tracking-wider text-slate-400 block">
@@ -411,6 +416,9 @@ export function Tier1KpiSection({ kpis, selectedYear }: Tier1KpiSectionProps) {
                   {indexDeltaStr} к году
                 </span>
               </div>
+              <p className="text-xs text-slate-400 mt-1 tabular-nums">
+                {monthIndexPace ? `≈ ${monthIndexPace}` : 'нет просмотров'}
+              </p>
             </div>
           </div>
         </div>
