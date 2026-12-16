@@ -77,6 +77,94 @@ export function rewatchWord(n: number): string {
   return 'пересмотров';
 }
 
+export function dayWord(n: number): string {
+  const abs = Math.abs(Math.trunc(n));
+  const m10 = abs % 10;
+  const m100 = abs % 100;
+  if (m10 === 1 && m100 !== 11) return 'день';
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'дня';
+  return 'дней';
+}
+
+function gcd(a: number, b: number): number {
+  let x = Math.abs(a);
+  let y = Math.abs(b);
+  while (y !== 0) {
+    const t = y;
+    y = x % y;
+    x = t;
+  }
+  return x || 1;
+}
+
+/**
+ * Formats a daily viewing index (films/day) into a human-readable pace phrase,
+ * e.g. "2 фильма в 5 дней" (for 0.4), "1 фильм в 3 дня" (for 0.33), or "1 фильм в день" (for 1.0).
+ */
+export function formatViewingIndexPace(index: number): string | null {
+  if (!Number.isFinite(index) || index <= 0) return null;
+
+  const MAX_REL_ERROR = 0.08;
+  let bestFilms = 1;
+  let bestDays = 1;
+
+  if (index < 1) {
+    const d1 = Math.max(1, Math.round(1 / index));
+    const err1 = Math.abs(1 / d1 - index) / index;
+    if (err1 <= MAX_REL_ERROR || index < 0.15) {
+      bestFilms = 1;
+      bestDays = d1;
+    } else {
+      let minError = Infinity;
+      let found = false;
+      for (let films = 1; films <= 4; films++) {
+        const days = Math.max(1, Math.round(films / index));
+        const relError = Math.abs(films / days - index) / index;
+        if (relError <= MAX_REL_ERROR) {
+          bestFilms = films;
+          bestDays = days;
+          found = true;
+          break;
+        }
+        if (relError < minError) {
+          minError = relError;
+          bestFilms = films;
+          bestDays = days;
+        }
+      }
+      if (!found && minError === Infinity) {
+        bestFilms = 1;
+        bestDays = d1;
+      }
+    }
+  } else {
+    let minError = Infinity;
+    for (let days = 1; days <= 3; days++) {
+      const films = Math.max(1, Math.round(index * days));
+      const relError = Math.abs(films / days - index) / index;
+      if (relError <= MAX_REL_ERROR) {
+        bestFilms = films;
+        bestDays = days;
+        break;
+      }
+      if (relError < minError) {
+        minError = relError;
+        bestFilms = films;
+        bestDays = days;
+      }
+    }
+  }
+
+  const divisor = gcd(bestFilms, bestDays);
+  const films = bestFilms / divisor;
+  const days = bestDays / divisor;
+
+  if (days === 1) {
+    return `${films} ${filmWord(films)} в день`;
+  }
+  return `${films} ${filmWord(films)} в ${days} ${dayWord(days)}`;
+}
+
 export function parseIsoDateParts(dateStr: string): { year: number; monthIndex: number; day: number } {
   const m = dateStr.match(/^(\d{4})-(\d{2})-(\d{2})/);
   if (!m) {
