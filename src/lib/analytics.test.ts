@@ -11,12 +11,14 @@ import {
   computeTier1KPIs,
   computeTimeOfDayDistribution,
   computeViewingIndexTrajectory,
+  dayWord,
   DEFAULT_REFERENCE_DATE,
   extractAvailableYears,
   extractJournalYears,
   filmWord,
   filterEntriesByYear,
   formatLocalIsoDate,
+  formatViewingIndexPace,
   getDayOfYear,
   getDaysInYear,
   getReferenceDateForToday,
@@ -404,5 +406,40 @@ describe('Viewing Index, Cumulative 365 & Edge Cases', () => {
       visibleYears: [2020, 2023, 2024, 2025, 2026],
       overflowYears: [2022, 2021],
     });
+  });
+});
+
+describe('formatViewingIndexPace & dayWord', () => {
+  it('pluralizes Russian day nouns properly', () => {
+    expect(dayWord(1)).toBe('день');
+    expect(dayWord(2)).toBe('дня');
+    expect(dayWord(3)).toBe('дня');
+    expect(dayWord(4)).toBe('дня');
+    expect(dayWord(5)).toBe('дней');
+    expect(dayWord(11)).toBe('дней');
+    expect(dayWord(21)).toBe('день');
+  });
+
+  it('returns null for zero, negative, or non-finite index values', () => {
+    expect(formatViewingIndexPace(0)).toBeNull();
+    expect(formatViewingIndexPace(-0.5)).toBeNull();
+    expect(formatViewingIndexPace(Number.NaN)).toBeNull();
+    expect(formatViewingIndexPace(Number.POSITIVE_INFINITY)).toBeNull();
+  });
+
+  it('formats representative viewing indexes into natural film/day pace phrases', () => {
+    expect(formatViewingIndexPace(0.4)).toBe('2 фильма в 5 дней');
+    expect(formatViewingIndexPace(0.33)).toBe('1 фильм в 3 дня');
+    expect(formatViewingIndexPace(122 / 324)).toBe('2 фильма в 5 дней');
+    expect(formatViewingIndexPace(6 / 20)).toBe('2 фильма в 7 дней');
+    expect(formatViewingIndexPace(0.5)).toBe('1 фильм в 2 дня');
+    expect(formatViewingIndexPace(0.25)).toBe('1 фильм в 4 дня');
+    expect(formatViewingIndexPace(0.2)).toBe('1 фильм в 5 дней');
+    expect(formatViewingIndexPace(0.67)).toBe('2 фильма в 3 дня');
+    expect(formatViewingIndexPace(1)).toBe('1 фильм в день');
+    expect(formatViewingIndexPace(1.5)).toBe('3 фильма в 2 дня');
+    expect(formatViewingIndexPace(2)).toBe('2 фильма в день');
+    expect(formatViewingIndexPace(0.047)).toBe('1 фильм в 21 день');
+    expect(formatViewingIndexPace(1 / 11)).toBe('1 фильм в 11 дней');
   });
 });
